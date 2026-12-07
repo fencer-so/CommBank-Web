@@ -3,6 +3,8 @@ import { faDollarSign, IconDefinition } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { MaterialUiPickersDate } from '@material-ui/pickers/typings/date'
 import 'date-fns'
+import { BaseEmoji, Picker } from 'emoji-mart'
+import 'emoji-mart/css/emoji-mart.css'
 import React, { useEffect, useState } from 'react'
 import styled from 'styled-components'
 import { updateGoal as updateGoalApi } from '../../../api/lib'
@@ -11,73 +13,124 @@ import { selectGoalsMap, updateGoal as updateGoalRedux } from '../../../store/go
 import { useAppDispatch, useAppSelector } from '../../../store/hooks'
 import DatePicker from '../../components/DatePicker'
 import { Theme } from '../../components/Theme'
+import AddIconButton from './AddIconButton'
+import GoalIcon from './GoalIcon'
 
-type Props = { goal: Goal }
+type Props = {
+  goal: Goal
+}
+
 export function GoalManager(props: Props) {
   const dispatch = useAppDispatch()
+  const storeGoal = useAppSelector(selectGoalsMap)[props.goal.id]
+  const currentGoal = storeGoal ?? props.goal
 
-  const goal = useAppSelector(selectGoalsMap)[props.goal.id]
-
-  const [name, setName] = useState<string | null>(null)
-  const [targetDate, setTargetDate] = useState<Date | null>(null)
-  const [targetAmount, setTargetAmount] = useState<number | null>(null)
+  const [name, setName] = useState<string | null>(currentGoal.name)
+  const [targetDate, setTargetDate] = useState<Date | null>(currentGoal.targetDate)
+  const [targetAmount, setTargetAmount] = useState<number | null>(currentGoal.targetAmount)
+  const [icon, setIcon] = useState<string | null>(currentGoal.icon ?? null)
+  const [isEmojiPickerOpen, setIsEmojiPickerOpen] = useState<boolean>(false)
 
   useEffect(() => {
-    setName(props.goal.name)
-    setTargetDate(props.goal.targetDate)
-    setTargetAmount(props.goal.targetAmount)
+    setName(currentGoal.name)
+    setTargetDate(currentGoal.targetDate)
+    setTargetAmount(currentGoal.targetAmount)
+    setIcon(currentGoal.icon ?? null)
   }, [
-    props.goal.id,
-    props.goal.name,
-    props.goal.targetDate,
-    props.goal.targetAmount,
+    currentGoal.id,
+    currentGoal.name,
+    currentGoal.targetDate,
+    currentGoal.targetAmount,
+    currentGoal.icon,
   ])
 
-  useEffect(() => {
-    setName(goal.name)
-  }, [goal.name])
-
-  const updateNameOnChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const nextName = event.target.value
-    setName(nextName)
-    const updatedGoal: Goal = {
-      ...props.goal,
-      name: nextName,
-    }
+  const persistGoal = (updatedGoal: Goal) => {
     dispatch(updateGoalRedux(updatedGoal))
     updateGoalApi(props.goal.id, updatedGoal)
   }
 
+  const updateNameOnChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const nextName = event.target.value
+    setName(nextName)
+    persistGoal({
+      ...currentGoal,
+      name: nextName,
+    })
+  }
+
   const updateTargetAmountOnChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const nextTargetAmount = parseFloat(event.target.value)
+    const parsed = parseFloat(event.target.value)
+    const nextTargetAmount = Number.isNaN(parsed) ? 0 : parsed
     setTargetAmount(nextTargetAmount)
-    const updatedGoal: Goal = {
-      ...props.goal,
-      name: name ?? props.goal.name,
-      targetDate: targetDate ?? props.goal.targetDate,
+    persistGoal({
+      ...currentGoal,
+      name: name ?? currentGoal.name,
+      targetDate: targetDate ?? currentGoal.targetDate,
       targetAmount: nextTargetAmount,
-    }
-    dispatch(updateGoalRedux(updatedGoal))
-    updateGoalApi(props.goal.id, updatedGoal)
+    })
   }
 
   const pickDateOnChange = (date: MaterialUiPickersDate) => {
     if (date != null) {
       setTargetDate(date)
-      const updatedGoal: Goal = {
-        ...props.goal,
-        name: name ?? props.goal.name,
-        targetDate: date ?? props.goal.targetDate,
-        targetAmount: targetAmount ?? props.goal.targetAmount,
-      }
-      dispatch(updateGoalRedux(updatedGoal))
-      updateGoalApi(props.goal.id, updatedGoal)
+      persistGoal({
+        ...currentGoal,
+        name: name ?? currentGoal.name,
+        targetDate: date,
+        targetAmount: targetAmount ?? currentGoal.targetAmount,
+      })
     }
   }
 
+  const handleToggleEmojiPicker = (event: React.MouseEvent) => {
+    event.stopPropagation()
+    setIsEmojiPickerOpen((prev) => !prev)
+  }
+
+  const pickEmojiOnClick = (emoji: BaseEmoji, event?: React.MouseEvent) => {
+    event?.stopPropagation()
+    const nextIcon = (emoji as BaseEmoji).native ?? currentGoal.icon ?? null
+    setIcon(nextIcon)
+    setIsEmojiPickerOpen(false)
+
+    const updatedGoal: Goal = {
+      ...currentGoal,
+      icon: nextIcon,
+      name: name ?? currentGoal.name,
+      targetDate: targetDate ?? currentGoal.targetDate,
+      targetAmount: targetAmount ?? currentGoal.targetAmount,
+    }
+
+    dispatch(updateGoalRedux(updatedGoal))
+    updateGoalApi(props.goal.id, updatedGoal)
+  }
+
+  const hasIcon = Boolean(icon)
+
   return (
     <GoalManagerContainer>
-      <NameInput value={name ?? ''} onChange={updateNameOnChange} />
+      <HeaderRow>
+        <GoalIconContainer shouldShow={hasIcon}>
+          <GoalIcon icon={icon} onClick={handleToggleEmojiPicker} />
+        </GoalIconContainer>
+
+        <AddIconButtonContainer shouldShow={!hasIcon}>
+          <AddIconButton hasIcon={hasIcon} onClick={handleToggleEmojiPicker} />
+        </AddIconButtonContainer>
+
+        <NameInput value={name ?? ''} onChange={updateNameOnChange} />
+      </HeaderRow>
+
+      <EmojiPickerContainer isOpen={isEmojiPickerOpen} hasIcon={hasIcon}>
+        {isEmojiPickerOpen && (
+          <Picker
+            set="apple"
+            onSelect={(emoji) => pickEmojiOnClick(emoji as BaseEmoji)}
+            showPreview={false}
+            showSkinTones={false}
+          />
+        )}
+      </EmojiPickerContainer>
 
       <Group>
         <Field name="Target Date" icon={faCalendarAlt} />
@@ -96,14 +149,14 @@ export function GoalManager(props: Props) {
       <Group>
         <Field name="Balance" icon={faDollarSign} />
         <Value>
-          <StringValue>{props.goal.balance}</StringValue>
+          <StringValue>{currentGoal.balance}</StringValue>
         </Value>
       </Group>
 
       <Group>
         <Field name="Date Created" icon={faCalendarAlt} />
         <Value>
-          <StringValue>{new Date(props.goal.created).toLocaleDateString()}</StringValue>
+          <StringValue>{new Date(currentGoal.created).toLocaleDateString()}</StringValue>
         </Value>
       </Group>
     </GoalManagerContainer>
@@ -132,6 +185,32 @@ const GoalManagerContainer = styled.div`
   position: relative;
 `
 
+const HeaderRow = styled.div`
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  margin-bottom: 0.75rem;
+`
+
+const GoalIconContainer = styled.div<GoalIconContainerProps>`
+  display: ${({ shouldShow }) => (shouldShow ? 'flex' : 'none')};
+  align-items: center;
+`
+
+const AddIconButtonContainer = styled.div<AddIconButtonContainerProps>`
+  display: ${({ shouldShow }) => (shouldShow ? 'flex' : 'none')};
+  align-items: center;
+`
+
+const EmojiPickerContainer = styled.div<EmojiPickerContainerProps>`
+  display: ${({ isOpen }) => (isOpen ? 'block' : 'none')};
+  position: relative;
+  z-index: 20;
+  margin-bottom: 1rem;
+`
+
 const Group = styled.div`
   display: flex;
   flex-direction: row;
@@ -139,8 +218,10 @@ const Group = styled.div`
   margin-top: 1.25rem;
   margin-bottom: 1.25rem;
 `
+
 const NameInput = styled.input`
   display: flex;
+  flex: 1;
   background-color: transparent;
   outline: none;
   border: none;
@@ -155,6 +236,7 @@ const FieldName = styled.h1`
   color: rgba(174, 174, 174, 1);
   font-weight: normal;
 `
+
 const FieldContainer = styled.div`
   display: flex;
   flex-direction: row;
@@ -165,10 +247,12 @@ const FieldContainer = styled.div`
     color: rgba(174, 174, 174, 1);
   }
 `
+
 const StringValue = styled.h1`
   font-size: 1.8rem;
   font-weight: bold;
 `
+
 const StringInput = styled.input`
   display: flex;
   background-color: transparent;
@@ -182,3 +266,5 @@ const StringInput = styled.input`
 const Value = styled.div`
   margin-left: 2rem;
 `
+
+export default GoalManager
