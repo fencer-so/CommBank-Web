@@ -87,17 +87,22 @@ export function GoalManager(props: Props) {
     setIsEmojiPickerOpen((prev) => !prev)
   }
 
-  const handleSelectEmoji = (selected: BaseEmoji) => {
-    const nextIcon = selected.native ?? null
+  const pickEmojiOnClick = (emoji: BaseEmoji, event?: React.MouseEvent) => {
+    event?.stopPropagation()
+    const nextIcon = (emoji as BaseEmoji).native ?? currentGoal.icon ?? null
     setIcon(nextIcon)
     setIsEmojiPickerOpen(false)
-    persistGoal({
+
+    const updatedGoal: Goal = {
       ...currentGoal,
+      icon: nextIcon,
       name: name ?? currentGoal.name,
       targetDate: targetDate ?? currentGoal.targetDate,
       targetAmount: targetAmount ?? currentGoal.targetAmount,
-      icon: nextIcon,
-    })
+    }
+
+    dispatch(updateGoalRedux(updatedGoal))
+    updateGoalApi(props.goal.id, updatedGoal)
   }
 
   const hasIcon = Boolean(icon)
@@ -120,7 +125,7 @@ export function GoalManager(props: Props) {
         {isEmojiPickerOpen && (
           <Picker
             set="apple"
-            onSelect={handleSelectEmoji}
+            onSelect={(emoji) => pickEmojiOnClick(emoji as BaseEmoji)}
             showPreview={false}
             showSkinTones={false}
           />
