@@ -43,48 +43,61 @@ export function GoalManager(props: Props) {
   ])
 
   useEffect(() => {
-    setName(goal.name)
-    setIcon(goal.icon ?? null)
-  }, [goal.name, goal.icon])
+    if (goal) {
+      setName(goal.name)
+      setTargetDate(goal.targetDate)
+      setTargetAmount(goal.targetAmount)
+      setIcon(goal.icon ?? null)
+    }
+  }, [goal])
 
-  const persistGoal = (overrides: Partial<Goal>) => {
+  const persistGoal = async (overrides: Partial<Goal>) => {
+    const baseGoal = goal ?? props.goal
     const updatedGoal: Goal = {
-      ...props.goal,
-      name: name ?? props.goal.name,
-      targetDate: targetDate ?? props.goal.targetDate,
-      targetAmount: targetAmount ?? props.goal.targetAmount,
-      icon: icon ?? props.goal.icon ?? null,
+      ...baseGoal,
+      name: name ?? baseGoal.name,
+      targetDate: targetDate ?? baseGoal.targetDate,
+      targetAmount: targetAmount ?? baseGoal.targetAmount,
+      icon: icon !== undefined ? icon : (baseGoal.icon ?? null),
       ...overrides,
     }
     dispatch(updateGoalRedux(updatedGoal))
-    updateGoalApi(props.goal.id, updatedGoal)
+    await updateGoalApi(baseGoal.id, updatedGoal)
   }
 
   const updateNameOnChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const nextName = event.target.value
     setName(nextName)
-    persistGoal({ name: nextName })
+    void persistGoal({ name: nextName })
   }
 
   const updateTargetAmountOnChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const nextTargetAmount = parseFloat(event.target.value)
-    setTargetAmount(nextTargetAmount)
-    persistGoal({ targetAmount: nextTargetAmount })
+    const rawValue = event.target.value
+    if (rawValue.trim() === '') {
+      setTargetAmount(0)
+      void persistGoal({ targetAmount: 0 })
+      return
+    }
+    const parsedAmount = parseFloat(rawValue)
+    if (!Number.isNaN(parsedAmount)) {
+      setTargetAmount(parsedAmount)
+      void persistGoal({ targetAmount: parsedAmount })
+    }
   }
 
   const pickDateOnChange = (date: MaterialUiPickersDate) => {
     if (date != null) {
       setTargetDate(date)
-      persistGoal({ targetDate: date })
+      void persistGoal({ targetDate: date })
     }
   }
 
-  const handleSelectEmoji = (emoji: BaseEmoji, event: React.MouseEvent) => {
+  const pickEmojiOnClick = (emoji: BaseEmoji, event: React.MouseEvent) => {
     event.stopPropagation()
-    const nextIcon = emoji.native ?? null
+    const nextIcon = emoji.native ?? emoji.colons ?? null
     setIcon(nextIcon)
     setIsEmojiPickerOpen(false)
-    persistGoal({ icon: nextIcon })
+    void persistGoal({ icon: nextIcon })
   }
 
   const toggleEmojiPicker = () => {
@@ -106,7 +119,7 @@ export function GoalManager(props: Props) {
       </HeaderRow>
 
       <EmojiPickerContainer isOpen={isEmojiPickerOpen} hasIcon={hasIcon}>
-        <EmojiPicker onClick={handleSelectEmoji} />
+        <EmojiPicker onClick={pickEmojiOnClick} />
       </EmojiPickerContainer>
 
       <Group>
@@ -126,14 +139,16 @@ export function GoalManager(props: Props) {
       <Group>
         <Field name="Balance" icon={faDollarSign} />
         <Value>
-          <StringValue>{props.goal.balance}</StringValue>
+          <StringValue>{(goal ?? props.goal).balance}</StringValue>
         </Value>
       </Group>
 
       <Group>
         <Field name="Date Created" icon={faCalendarAlt} />
         <Value>
-          <StringValue>{new Date(props.goal.created).toLocaleDateString()}</StringValue>
+          <StringValue>
+            {new Date((goal ?? props.goal).created).toLocaleDateString()}
+          </StringValue>
         </Value>
       </Group>
     </GoalManagerContainer>
