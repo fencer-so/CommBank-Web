@@ -171,8 +171,8 @@ describe('GoalManager icon workflow', () => {
     const goal = makeGoal({ icon: '🏠' })
     const { container, store } = renderGoalManager(goal)
 
-    const goalIconBtn = Array.from(container.querySelectorAll('button')).find((b) =>
-      b.textContent?.includes('🏠'),
+    const goalIconBtn = Array.from(container.querySelectorAll('button')).find(
+      (b) => !b.dataset.testid && b.textContent?.includes('🏠'),
     ) as HTMLButtonElement
     expect(goalIconBtn).toBeDefined()
 
@@ -223,5 +223,34 @@ describe('GoalManager icon workflow', () => {
     })
     expect(getComputedStyle(pickerWrapper).display).toBe('none')
     expect(store.getState().goals.map[goal.id].icon).toBeNull()
+  })
+
+  it('handles API PUT failure without silently pretending the icon update succeeded', async () => {
+    updateGoalSpy.mockResolvedValueOnce(false)
+    const goal = makeGoal({ icon: '🏠' })
+    const { container, store } = renderGoalManager(goal)
+
+    const goalIconBtn = Array.from(container.querySelectorAll('button')).find(
+      (b) => !b.dataset.testid && b.textContent?.includes('🏠'),
+    ) as HTMLButtonElement
+
+    await act(async () => {
+      goalIconBtn.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    })
+
+    const pickFencerBtn = container.querySelector('[data-testid="pick-fencer"]') as HTMLButtonElement
+    await act(async () => {
+      pickFencerBtn.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+
+    const alert = container.querySelector('[role="alert"]')
+    expect(alert).not.toBeNull()
+    expect(alert?.textContent).toContain('Failed to save goal update')
+
+    const persistedGoal = store.getState().goals.map[goal.id]
+    expect(persistedGoal.icon).toBe('🏠')
+    expect(persistedGoal.name).toBe('House Down Payment')
+    expect(persistedGoal.targetAmount).toBe(100000)
   })
 })

@@ -44,6 +44,10 @@ export async function createGoal(): Promise<Goal | null> {
 }
 
 export async function updateGoal(goalId: string, updatedGoal: Goal): Promise<boolean> {
+  if (!goalId.trim()) {
+    return false
+  }
+
   try {
     await axios.put(`${API_ROOT}/api/Goal/${goalId}`, updatedGoal)
     return true

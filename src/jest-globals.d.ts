@@ -6,6 +6,9 @@ declare function afterEach(fn: () => void | Promise<void>): void
 
 interface JestSpyInstance<TResult = unknown, TArgs extends unknown[] = unknown[]> {
   mockResolvedValue(value: Awaited<TResult>): this
+  mockResolvedValueOnce(value: Awaited<TResult>): this
+  mockRejectedValue(reason: unknown): this
+  mockRejectedValueOnce(reason: unknown): this
   mockRestore(): void
 }
 

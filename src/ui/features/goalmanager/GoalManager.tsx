@@ -27,6 +27,7 @@ export function GoalManager(props: Props) {
   const [targetAmount, setTargetAmount] = useState<number | null>(null)
   const [icon, setIcon] = useState<string | null>(null)
   const [emojiPickerIsOpen, setEmojiPickerIsOpen] = useState(false)
+  const [apiError, setApiError] = useState<string | null>(null)
 
   useEffect(() => {
     setName(props.goal.name)
@@ -34,6 +35,7 @@ export function GoalManager(props: Props) {
     setTargetAmount(props.goal.targetAmount)
     setIcon(props.goal.icon ?? null)
     setEmojiPickerIsOpen(false)
+    setApiError(null)
   }, [
     props.goal.id,
     props.goal.name,
@@ -67,7 +69,17 @@ export function GoalManager(props: Props) {
     setEmojiPickerIsOpen((prev) => !prev)
   }
 
-  const commitGoalUpdate = (overrides: Partial<Goal>) => {
+  const commitGoalUpdate = async (overrides: Partial<Goal>): Promise<boolean> => {
+    setApiError(null)
+
+    const previousGoal: Goal = {
+      ...goal,
+      icon: icon ?? goal.icon ?? null,
+      name: name ?? goal.name,
+      targetDate: targetDate ?? goal.targetDate,
+      targetAmount: targetAmount ?? goal.targetAmount,
+    }
+
     const updatedGoal: Goal = {
       ...props.goal,
       icon: icon ?? props.goal.icon ?? null,
@@ -78,16 +90,27 @@ export function GoalManager(props: Props) {
     }
 
     dispatch(updateGoalRedux(updatedGoal))
-    updateGoalApi(props.goal.id, updatedGoal)
+    const succeeded = await updateGoalApi(props.goal.id, updatedGoal)
+
+    if (!succeeded) {
+      dispatch(updateGoalRedux(previousGoal))
+      setIcon(previousGoal.icon ?? null)
+      setName(previousGoal.name)
+      setTargetDate(previousGoal.targetDate)
+      setTargetAmount(previousGoal.targetAmount)
+      setApiError('Failed to save goal update. Please try again.')
+    }
+
+    return succeeded
   }
 
-  const pickEmojiOnClick = (emoji: BaseEmoji, event: React.MouseEvent) => {
+  const pickEmojiOnClick = async (emoji: BaseEmoji, event: React.MouseEvent) => {
     event.stopPropagation()
 
     const nextIcon = emoji.native ?? icon ?? props.goal.icon ?? null
     setIcon(nextIcon)
     setEmojiPickerIsOpen(false)
-    commitGoalUpdate({ icon: nextIcon })
+    await commitGoalUpdate({ icon: nextIcon })
   }
 
   const updateNameOnChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -132,6 +155,8 @@ export function GoalManager(props: Props) {
       <GoalIconContainer shouldShow={hasIcon()}>
         <GoalIcon icon={goal.icon ?? icon} onClick={addIconOnClick} />
       </GoalIconContainer>
+
+      {apiError && <ApiErrorMessage role="alert">{apiError}</ApiErrorMessage>}
 
       <NameInput value={name ?? ''} onChange={updateNameOnChange} />
 
@@ -253,4 +278,11 @@ const StringInput = styled.input`
 
 const Value = styled.div`
   margin-left: 2rem;
+`
+
+const ApiErrorMessage = styled.p`
+  margin-top: 0.75rem;
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: ${({ theme }: { theme: Theme }) => theme.errorColor};
 `
