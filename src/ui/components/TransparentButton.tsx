@@ -1,6 +1,6 @@
 import styled from 'styled-components'
 
-export const TransparentButton = styled.button`
+export const TransparentButton = styled.button.attrs({ type: 'button' })`
   background-color: transparent;
   outline: none;
   border: none;
