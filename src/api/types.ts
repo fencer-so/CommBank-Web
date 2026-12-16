@@ -1,3 +1,4 @@
+
 export interface Account {
   id: string
   number: number
@@ -20,6 +21,7 @@ export interface Application {
 export interface Goal {
   id: string
   name: string
+  icon: string | null
   targetAmount: number
   balance: number
   targetDate: Date
