@@ -23,12 +23,14 @@ export default function GoalCard(props: Props) {
     dispatch(setIsOpenRedux(true))
   }
 
-  const asLocaleDateString = (date: Date) => new Date(date).toLocaleDateString()
+  const asLocaleDateString = (date: Date) =>
+    new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 
   return (
     <Container key={goal.id} onClick={onClick}>
       <TargetAmount>${goal.targetAmount}</TargetAmount>
       <TargetDate>{asLocaleDateString(goal.targetDate)}</TargetDate>
+      <Icon>{goal.icon}</Icon>
     </Container>
   )
 }
@@ -37,13 +39,9 @@ const Container = styled(Card)`
   display: flex;
   flex-direction: column;
   min-height: 140px;
-  min-width: 140px;
-  width: 33%;
+  width: 160px;
   cursor: pointer;
-  margin-left: 2rem;
-  margin-right: 2rem;
   border-radius: 2rem;
-
   align-items: center;
 `
 const TargetAmount = styled.h2`
@@ -54,3 +52,9 @@ const TargetDate = styled.h4`
   color: rgba(174, 174, 174, 1);
   font-size: 1rem;
 `
+const Icon = styled.div`
+  font-size: 4rem;
+  margin-top: 0.5rem;
+`
+
+
