@@ -15,6 +15,7 @@ import EmojiPicker from '../../components/EmojiPicker'
 import { Theme } from '../../components/Theme'
 import { TransparentButton } from '../../components/TransparentButton'
 import GoalIcon from './GoalIcon'
+import { updateGoal } from '../../../api/lib'
 
 type Props = { goal: Goal }
 export function GoalManager(props: Props) {
@@ -86,20 +87,21 @@ const pickDateOnChange = (date: MaterialUiPickersDate) => {
     }
   }
 
-  const pickEmojiOnClick = (emoji: BaseEmoji, event: React.MouseEvent) => {
-    event.stopPropagation()
-  setIcon(emoji.native ?? null)
-    setEmojiPickerIsOpen(false)
-    const updatedGoal: Goal = {
-      ...props.goal,
-      icon: emoji.native ?? props.goal.icon,
-      name: name ?? props.goal.name,
-      targetDate: targetDate ?? props.goal.targetDate,
-      targetAmount: targetAmount ?? props.goal.targetAmount,
-    }
-    dispatch(updateGoalRedux(updatedGoal))
-    updateGoalApi(props.goal.id, updatedGoal)
+ const pickEmojiOnClick = (emoji: BaseEmoji, event: React.MouseEvent) => {
+  event.stopPropagation()
+  const nextIcon = emoji.native ?? props.goal.icon
+  setIcon(nextIcon)
+  setEmojiPickerIsOpen(false)
+  const updatedGoal: Goal = {
+    ...props.goal,
+    icon: nextIcon,
+    name: name ?? props.goal.name,
+    targetDate: targetDate ?? props.goal.targetDate,
+    targetAmount: targetAmount ?? props.goal.targetAmount,
   }
+  dispatch(updateGoalRedux(updatedGoal))
+  updateGoal(props.goal.id, updatedGoal)
+}
 
   const addIconOnClick = (event: React.MouseEvent) => {
     event.stopPropagation()
