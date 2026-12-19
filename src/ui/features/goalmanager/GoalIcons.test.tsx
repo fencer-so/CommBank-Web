@@ -19,7 +19,7 @@ declare global {
   const beforeEach: (fn: () => void) => void
   const afterEach: (fn: () => void) => void
   const it: (name: string, fn: () => void) => void
-  const expect: (value: any) => any
+  const expect: any
 }
 
 function mountWithProviders(ui: React.ReactElement, container: HTMLElement, mode: 'light' | 'dark' = 'dark') {
@@ -38,8 +38,10 @@ function mountWithProviders(ui: React.ReactElement, container: HTMLElement, mode
 describe('Goal Icon & EmojiPicker Flow (TASK-2)', () => {
   let container: HTMLDivElement
 
+  let updateGoalSpy: any
+
   beforeEach(() => {
-    jest.spyOn(apiLib, 'updateGoal').mockResolvedValue(true)
+    updateGoalSpy = jest.spyOn(apiLib, 'updateGoal').mockResolvedValue(true)
     container = document.createElement('div')
     document.body.appendChild(container)
   })
@@ -63,7 +65,7 @@ describe('Goal Icon & EmojiPicker Flow (TASK-2)', () => {
     icon: null,
   }
 
-  it('supports adding, displaying, and changing goal icons in GoalManager and GoalCard without propagating clicks', () => {
+  it('supports adding, displaying, and changing goal icons in GoalManager and GoalCard without propagating clicks', async () => {
     act(() => {
       store.dispatch(createGoal(sampleGoal))
     })
@@ -105,10 +107,20 @@ describe('Goal Icon & EmojiPicker Flow (TASK-2)', () => {
     act(() => {
       emojiButtons[0].dispatchEvent(new MouseEvent('click', { bubbles: true }))
     })
+    await Promise.resolve()
 
     const firstEmojiChar = selectGoalsMap(store.getState())[sampleGoal.id].icon
     expect(firstEmojiChar).toBeTruthy()
     expect(parentClickSpy).not.toHaveBeenCalled()
+    expect(updateGoalSpy).toHaveBeenCalledWith(
+      sampleGoal.id,
+      expect.objectContaining({
+        id: sampleGoal.id,
+        name: sampleGoal.name,
+        targetAmount: sampleGoal.targetAmount,
+        icon: firstEmojiChar,
+      })
+    )
 
     const headingsAfterFirstPick = Array.from(container.querySelectorAll('h1')).map((h) => h.textContent)
     expect(headingsAfterFirstPick.filter((t) => t === firstEmojiChar).length).toBe(2)
@@ -151,5 +163,33 @@ describe('Goal Icon & EmojiPicker Flow (TASK-2)', () => {
     // TEST 10: Light theme switches EmojiPicker to light mode
     mountWithProviders(<GoalManager goal={selectGoalsMap(store.getState())[sampleGoal.id]} />, container, 'light')
     expect(container.querySelector('.emoji-mart')?.classList.contains('emoji-mart-light')).toBe(true)
+  })
+
+  it('shows an error alert if updateGoal API request fails', async () => {
+    updateGoalSpy.mockResolvedValueOnce(false)
+
+    act(() => {
+      store.dispatch(createGoal(sampleGoal))
+    })
+
+    mountWithProviders(<GoalManager goal={sampleGoal} />, container, 'dark')
+
+    const addIconBtn = Array.from(container.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Add icon')
+    )
+    act(() => {
+      addIconBtn!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    })
+
+    const emojiButtons = container.querySelectorAll('.emoji-mart-emoji')
+    // eslint-disable-next-line testing-library/no-unnecessary-act
+    await act(async () => {
+      emojiButtons[0].dispatchEvent(new MouseEvent('click', { bubbles: true }))
+      await Promise.resolve()
+    })
+
+    const alertEl = container.querySelector('[role="alert"]')
+    expect(alertEl).not.toBeNull()
+    expect(alertEl!.textContent).toContain('Failed to save icon')
   })
 })

@@ -27,6 +27,7 @@ export function GoalManager(props: Props) {
   const [targetAmount, setTargetAmount] = useState<number | null>(null)
   const [icon, setIcon] = useState<string | null>(null)
   const [emojiPickerIsOpen, setEmojiPickerIsOpen] = useState(false)
+  const [apiError, setApiError] = useState<string | null>(null)
 
   useEffect(() => {
     setName(props.goal.name)
@@ -34,6 +35,7 @@ export function GoalManager(props: Props) {
     setTargetAmount(props.goal.targetAmount)
     setIcon(props.goal.icon)
     setEmojiPickerIsOpen(false)
+    setApiError(null)
   }, [
     props.goal.id,
     props.goal.name,
@@ -55,11 +57,12 @@ export function GoalManager(props: Props) {
     setEmojiPickerIsOpen(true)
   }
 
-  const pickEmojiOnClick = (emoji: BaseEmoji, event: React.MouseEvent) => {
+  const pickEmojiOnClick = async (emoji: BaseEmoji, event: React.MouseEvent) => {
     event.stopPropagation()
 
     setIcon(emoji.native)
     setEmojiPickerIsOpen(false)
+    setApiError(null)
 
     const updatedGoal: Goal = {
       ...props.goal,
@@ -71,7 +74,10 @@ export function GoalManager(props: Props) {
 
     dispatch(updateGoalRedux(updatedGoal))
 
-    // TODO(TASK-3) Update database
+    const saved = await updateGoalApi(props.goal.id, updatedGoal)
+    if (!saved) {
+      setApiError('Failed to save icon to the server. Changes may not persist after refresh.')
+    }
   }
 
   const updateNameOnChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -81,6 +87,8 @@ export function GoalManager(props: Props) {
       ...props.goal,
       icon: icon ?? props.goal.icon,
       name: nextName,
+      targetDate: targetDate ?? props.goal.targetDate,
+      targetAmount: targetAmount ?? props.goal.targetAmount,
     }
     dispatch(updateGoalRedux(updatedGoal))
     updateGoalApi(props.goal.id, updatedGoal)
@@ -132,6 +140,8 @@ export function GoalManager(props: Props) {
       >
         <EmojiPicker onClick={pickEmojiOnClick} />
       </EmojiPickerContainer>
+
+      {apiError && <ErrorText role="alert">{apiError}</ErrorText>}
 
       <NameInput value={name ?? ''} onChange={updateNameOnChange} />
 
@@ -253,4 +263,10 @@ const EmojiPickerContainer = styled.div<EmojiPickerContainerProps>`
   top: ${(props) => (props.hasIcon ? '10rem' : '2rem')};
   left: 0;
   z-index: 10;
+`
+
+const ErrorText = styled.p`
+  color: #ff6b6b;
+  font-size: 1.3rem;
+  margin-top: 0.5rem;
 `
