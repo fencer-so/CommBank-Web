@@ -24,7 +24,7 @@ export default function GoalsSection() {
       goals?.forEach((goal) => dispatch(createGoalRedux(goal)))
     }
     fetch()
-  }, [dispatch])
+  }, [])
 
   const onClick = async () => {
     const goal = await createGoalApi()

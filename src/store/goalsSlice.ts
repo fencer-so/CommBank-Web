@@ -21,9 +21,11 @@ export const goalsSlice = createSlice({
   initialState,
   reducers: {
     createGoal: (state, action: PayloadAction<Goal>) => {
-      state.map[action.payload.id] = action.payload
-      state.list.push(action.payload.id)
-    },
+  state.map[action.payload.id] = action.payload
+  if (!state.list.includes(action.payload.id)) {
+    state.list.push(action.payload.id)
+  }
+ },
 
     updateGoal: (state, action: PayloadAction<Goal>) => {
       state.map[action.payload.id] = action.payload
