@@ -2,6 +2,7 @@ import { faBell, faEnvelope } from '@fortawesome/free-regular-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import React from 'react'
 import styled from 'styled-components'
+import CommBank from '../../../assets/images/commbank.svg'
 import Tag from '../../../assets/images/tag.png'
 import { useAppSelector } from '../../../store/hooks'
 import { selectUser } from '../../../store/userSlice'
@@ -13,6 +14,8 @@ export default function Navbar() {
 
   return (
     <Container>
+      <MobileLogo src={CommBank} alt="CommBank" />
+
       <NavbarActions>
         <NavbarAction>
           <ThemeSwitcher />
@@ -28,7 +31,7 @@ export default function Navbar() {
 
         <UserGroup>
           <NavbarAction>
-            <Avatar src={Tag} />
+            <Avatar src={Tag} alt={user?.name ?? 'User avatar'} />
           </NavbarAction>
 
           <UserNameAndEmailGroup>
@@ -45,11 +48,29 @@ const Container = styled.div`
   display: flex;
   flex-direction: row;
   justify-content: flex-end;
+  align-items: center;
   position: sticky;
   top: 0;
-  padding: 1.5rem 1.5rem;
+  padding: 1.2rem 2rem;
   width: 100%;
-  height: 8rem;
+  min-height: 7rem;
+  background-color: ${({ theme }) => theme.background};
+  z-index: 10;
+
+  ${media('<=tablet')} {
+    justify-content: space-between;
+    padding: 1rem 1.6rem;
+  }
+`
+
+const MobileLogo = styled.img`
+  display: none;
+  width: 40px;
+  height: 40px;
+
+  ${media('<=tablet')} {
+    display: block;
+  }
 `
 
 const NavbarActions = styled.div`
@@ -61,12 +82,21 @@ const NavbarActions = styled.div`
 
 const NavbarAction = styled.a`
   margin: 0.8rem;
+
+  ${media('<tablet')} {
+    margin: 0.5rem;
+  }
 `
 
 const Avatar = styled.img`
-  width: 50px;
-  height: 50px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
+
+  ${media('<tablet')} {
+    width: 36px;
+    height: 36px;
+  }
 `
 
 const UserGroup = styled.div`

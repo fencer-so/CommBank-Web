@@ -27,14 +27,16 @@ export function TransactionItem(props: Props) {
     }
 
     fetchAll()
-  })
+  }, [props.transaction.tagIds])
 
   return (
     <Container>
       <Content>
         <h6 className="description">{props.transaction.description}</h6>
 
-        {tags ? tags.map((tag) => <Chip key={tag.id} label={tag.name} />) : null}
+        <TagsWrapper>
+          {tags ? tags.map((tag) => <Chip key={tag.id} label={tag.name} />) : null}
+        </TagsWrapper>
 
         <h6 className="datetime">{`${new Date(
           props.transaction.dateTime,
@@ -62,18 +64,50 @@ const Divider = styled.div`
   background-color: rgba(174, 174, 174, 0.6);
 `
 
-const Content = styled.div`
+const TagsWrapper = styled.div`
   display: flex;
   flex-direction: row;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+`
+
+const Content = styled.div`
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
   align-items: center;
+  gap: 0.8rem;
+  padding: 1rem 0;
 
   h6 {
     font-size: 1.2rem;
+    margin: 0;
+  }
+
+  h6.description {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   h6.datetime {
     color: rgba(174, 174, 174, 1);
     font-weight: bold;
+    white-space: nowrap;
+    text-align: right;
+  }
+
+  h6.price {
+    min-width: 6.4rem;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 480px) {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+
+    ${TagsWrapper} {
+      grid-column: 1 / -1;
+      order: 4;
+    }
   }
 `

@@ -20,27 +20,33 @@ const Container = styled(Card)`
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 4rem 2rem;
-  width: 400px;
-  height: 300px;
+  padding: 3rem 2rem;
+  width: 100%;
+  max-width: 440px;
+  min-height: 240px;
   border-radius: 2rem;
-  margin-top: 2rem;
-  margin-bottom: 2rem;
+  margin-top: 1.6rem;
+  margin-bottom: 1.6rem;
 
-  ${media('<tablet')} {
-    width: 100%;
+  ${media('<desktop')} {
+    max-width: 520px;
+  }
+
+  ${media('<=tablet')} {
+    max-width: 100%;
+    padding: 2.4rem 1.6rem;
   }
 `
 const TopGroup = styled.div`
   display: flex;
   flex-direction: row;
-
-  ${media('<tablet')} {
-    flex-direction: column;
-  }
+  margin-bottom: 1.2rem;
 `
 
 const Img = styled.img`
-  width: 350px;
-  height: 209px;
+  width: 100%;
+  max-width: 350px;
+  height: auto;
+  object-fit: contain;
+  align-self: center;
 `

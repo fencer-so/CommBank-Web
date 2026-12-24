@@ -41,22 +41,41 @@ export default function TransactionsSection() {
 const Container = styled(Card)`
   display: flex;
   flex-direction: column;
-  width: 400px;
-  min-height: 400px;
-  height: 80%;
-  padding: 4rem 2rem;
-  overflow-y: hidden;
+  width: 100%;
+  max-width: 440px;
+  min-height: 360px;
+  max-height: 80vh;
+  padding: 3rem 2rem;
+  overflow-y: auto;
   border-radius: 2rem;
-  margin-top: 2rem;
-  margin-bottom: 2rem;
+  margin-top: 1.6rem;
+  margin-bottom: 1.6rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(174, 174, 174, 0.35) transparent;
 
-  ${media('<desktop')} {
-    height: 450px;
+  &::-webkit-scrollbar {
+    width: 6px;
   }
 
-  ${media('<tablet')} {
-    width: 100%;
-    min-height: 300px;
+  &::-webkit-scrollbar-track {
+    background: transparent;
+    margin: 1.6rem 0;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: rgba(174, 174, 174, 0.35);
+    border-radius: 3px;
+  }
+
+  ${media('<desktop')} {
+    max-width: 520px;
+    max-height: 480px;
+  }
+
+  ${media('<=tablet')} {
+    max-width: 100%;
+    min-height: 280px;
+    padding: 2.4rem 1.6rem;
   }
 `
 
@@ -66,13 +85,12 @@ const TopGroup = styled.div`
   align-items: center;
   width: 100%;
   justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.2rem;
 
   h4.alert {
     font-size: 1.4rem;
     font-weight: bold;
-  }
-
-  ${media('<tablet')} {
-    flex-direction: column;
   }
 `

@@ -3,7 +3,11 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import React, { useEffect } from 'react'
 import styled from 'styled-components'
 import { createGoal as createGoalApi, getGoals } from '../../../../api/lib'
-import { createGoal as createGoalRedux, selectGoalsList } from '../../../../store/goalsSlice'
+import {
+  createGoal as createGoalRedux,
+  selectGoalsList,
+  setGoals as setGoalsRedux,
+} from '../../../../store/goalsSlice'
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 import {
   setContent as setContentRedux,
@@ -21,7 +25,9 @@ export default function GoalsSection() {
   useEffect(() => {
     async function fetch() {
       const goals = await getGoals()
-      goals?.forEach((goal) => dispatch(createGoalRedux(goal)))
+      if (goals) {
+        dispatch(setGoalsRedux(goals))
+      }
     }
     fetch()
   }, [dispatch])
@@ -54,12 +60,17 @@ export default function GoalsSection() {
 const Container = styled.div`
   display: flex;
   flex-direction: column;
-  width: 400px;
-  margin-top: 2rem;
-  margin-bottom: 2rem;
+  width: 100%;
+  max-width: 440px;
+  margin-top: 1.6rem;
+  margin-bottom: 1.6rem;
 
-  ${media('<tablet')} {
-    width: 100%;
+  ${media('<desktop')} {
+    max-width: 520px;
+  }
+
+  ${media('<=tablet')} {
+    max-width: 100%;
   }
 `
 
@@ -68,12 +79,10 @@ const TopGroup = styled.div`
   flex-direction: row;
   justify-content: flex-start;
   align-items: center;
-
-  ${media('<tablet')} {
-    flex-direction: column;
-  }
 `
 
 const Icon = styled.a`
   margin-left: 1rem;
+  display: flex;
+  align-items: center;
 `

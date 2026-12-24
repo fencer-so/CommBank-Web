@@ -20,9 +20,23 @@ export const goalsSlice = createSlice({
   name: 'goal',
   initialState,
   reducers: {
+    setGoals: (state, action: PayloadAction<Goal[]>) => {
+      state.map = {}
+      state.list = []
+      action.payload.forEach((goal) => {
+        if (!state.map[goal.id]) {
+          state.list.push(goal.id)
+        }
+        state.map[goal.id] = goal
+      })
+    },
+
     createGoal: (state, action: PayloadAction<Goal>) => {
+      const exists = Boolean(state.map[action.payload.id])
       state.map[action.payload.id] = action.payload
-      state.list.push(action.payload.id)
+      if (!exists) {
+        state.list.unshift(action.payload.id)
+      }
     },
 
     updateGoal: (state, action: PayloadAction<Goal>) => {
@@ -31,7 +45,7 @@ export const goalsSlice = createSlice({
   },
 })
 
-export const { createGoal, updateGoal } = goalsSlice.actions
+export const { setGoals, createGoal, updateGoal } = goalsSlice.actions
 
 export const selectGoalsMap = (state: RootState) => state.goals.map
 export const selectGoalsList = (state: RootState) => state.goals.list

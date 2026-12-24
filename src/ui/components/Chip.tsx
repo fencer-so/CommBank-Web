@@ -12,11 +12,15 @@ export default function Chip(props: ChipProps) {
 }
 
 const ChipContainer = styled.div<ChipProps>`
-  display: flex;
+  display: inline-flex;
+  align-items: center;
   background-color: ${(props) => tagToColor[props.label]};
   border-radius: 2rem;
-  padding: 1rem;
+  padding: 0.3rem 0.9rem;
+  font-size: 1.1rem;
   font-weight: bold;
+  white-space: nowrap;
+  color: rgb(10, 18, 30);
 `
 
 interface TagToColor {

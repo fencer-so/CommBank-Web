@@ -11,10 +11,11 @@ export default function EmojiPicker(props: Props) {
   return (
     <Picker
       theme={theme}
+      native={true}
       showPreview={false}
       showSkinTones={false}
       onClick={props.onClick}
-      color="primary"
+      color="#fedf03"
     />
   )
 }

@@ -15,7 +15,7 @@ export default function DatePicker(props: Props) {
         id="date-picker-inline"
         value={props.value}
         onChange={props.onChange}
-        style={{ width: 160 }}
+        style={{ width: '100%', maxWidth: 180 }}
         InputProps={{
           disableUnderline: true,
           style: {
