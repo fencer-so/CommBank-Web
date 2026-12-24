@@ -13,6 +13,7 @@ export async function getUser(): Promise<User | null> {
   }
 }
 
+
 export async function getTransactions(): Promise<Transaction[] | null> {
   try {
     const response = await axios.get(`${API_ROOT}/api/Transaction/User/${user.id}`)
@@ -47,7 +48,8 @@ export async function updateGoal(goalId: string, updatedGoal: Goal): Promise<boo
   try {
     await axios.put(`${API_ROOT}/api/Goal/${goalId}`, updatedGoal)
     return true
-  } catch (error: any) {
+  } catch (error) {
+    console.error(error)
     return false
   }
 }

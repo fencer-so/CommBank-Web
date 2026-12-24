@@ -16,6 +16,22 @@ export const GlobalStyle = createGlobalStyle`
 *::before,
 *::after {
   box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(174, 174, 174, 0.35) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: rgba(174, 174, 174, 0.35);
+  border-radius: 3px;
 }
 
 body,
@@ -47,16 +63,16 @@ html {
   text-size-adjust: 100%;
   font-size: 62.5%;
 
-  @media (max-width: 37.5em) {
-    font-size: 50%;
+  @media (max-width: 56.25em) {
+    font-size: 60%;
   }
 
   @media (max-width: 48.0625em) {
     font-size: 55%;
   }
 
-  @media (max-width: 56.25em) {
-    font-size: 60%;
+  @media (max-width: 37.5em) {
+    font-size: 50%;
   }
 }
 

@@ -57,14 +57,18 @@ const AppContainer = styled.div`
 const ModalContainer = styled.div<ModalContainerProps>`
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   display: ${(props) => (props.isOpen ? 'flex' : 'none')};
   flex-direction: row;
   justify-content: center;
   align-items: center;
+  padding: 1.6rem;
   background-color: ${({ theme }) => theme.overlay};
-  position: absolute;
+  position: fixed;
   top: 0;
   left: 0;
+  z-index: var(--z-modal);
+  overflow-y: auto;
 `
 
 type ModalContainerProps = { isOpen: boolean }

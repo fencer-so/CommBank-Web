@@ -48,7 +48,7 @@ const DrawerContainer = styled.div`
 
   box-shadow: ${({ theme }) => theme.boxShadow};
 
-  ${media('<tablet')} {
+  ${media('<=tablet')} {
     display: none;
   }
 `

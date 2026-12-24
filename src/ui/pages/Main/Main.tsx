@@ -30,10 +30,17 @@ export default function Main() {
 const Container = styled.div`
   display: flex;
   flex-direction: row;
-  width: 100vw;
+  width: 100%;
   height: 100vh;
   background-color: rgb(var(--background));
   overflow: hidden;
+
+  ${media('<desktop')} {
+    height: auto;
+    min-height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
 `
 
 const MainSection = styled.div`
@@ -41,10 +48,15 @@ const MainSection = styled.div`
   flex-direction: column;
   width: calc(100% - 250px);
   height: 100%;
+  min-width: 0;
 
   ${media('<=tablet')} {
     width: 100%;
-    overflow: scroll;
+  }
+
+  ${media('<desktop')} {
+    height: auto;
+    min-height: 100vh;
   }
 `
 
@@ -52,27 +64,42 @@ const Content = styled.div`
   display: flex;
   flex-direction: row;
   width: 100%;
-  height: 100%;
-  justify-content: space-around;
+  flex: 1;
+  min-height: 0;
+  justify-content: space-evenly;
   align-items: center;
+  gap: 2.4rem;
+  padding: 0 2.4rem 2.4rem;
 
   ${media('<desktop')} {
     flex-direction: column;
     justify-content: flex-start;
-    flex-wrap: none;
-    overflow-y: scroll;
+    flex-wrap: nowrap;
+    padding: 0 2rem 3.2rem;
+    overflow-y: auto;
+  }
+
+  ${media('<tablet')} {
+    padding: 0 1.6rem 2.8rem;
+    gap: 1.6rem;
   }
 `
 
 const Group = styled.div`
   display: flex;
   flex-direction: column;
-  height: 100%;
+  width: 100%;
+  max-width: 440px;
   align-items: center;
   justify-content: center;
 
+  ${media('<desktop')} {
+    max-width: 520px;
+    justify-content: flex-start;
+  }
+
   ${media('<=tablet')} {
     width: 100%;
-    justify-content: flex-start;
+    max-width: 100%;
   }
 `
