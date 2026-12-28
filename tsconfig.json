@@ -18,7 +18,13 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": true,
-    "jsx": "react-jsx"
+    "jsx": "react-jsx",
+    "baseUrl": ".",
+    "paths": {
+      "@fortawesome/fontawesome-common-types": [
+        "node_modules/@fortawesome/fontawesome-common-types"
+      ]
+    }
   },
   "include": [
     "src"
