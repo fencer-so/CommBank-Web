@@ -13,7 +13,6 @@ type Props = { id: string }
 
 export default function GoalCard(props: Props) {
   const dispatch = useAppDispatch()
-
   const goal = useAppSelector(selectGoalsMap)[props.id]
 
   const onClick = (event: React.MouseEvent) => {
@@ -27,6 +26,8 @@ export default function GoalCard(props: Props) {
 
   return (
     <Container key={goal.id} onClick={onClick}>
+      {goal.icon && <GoalIcon>{goal.icon}</GoalIcon>}
+      <GoalName>{goal.name}</GoalName>
       <TargetAmount>${goal.targetAmount}</TargetAmount>
       <TargetDate>{asLocaleDateString(goal.targetDate)}</TargetDate>
     </Container>
@@ -43,9 +44,17 @@ const Container = styled(Card)`
   margin-left: 2rem;
   margin-right: 2rem;
   border-radius: 2rem;
-
   align-items: center;
 `
+
+const GoalIcon = styled.div`
+  font-size: 2rem;
+`
+
+const GoalName = styled.h3`
+  margin: 0.5rem 0;
+`
+
 const TargetAmount = styled.h2`
   font-size: 2rem;
 `
