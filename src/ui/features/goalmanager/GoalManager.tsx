@@ -11,6 +11,9 @@ import { selectGoalsMap, updateGoal as updateGoalRedux } from '../../../store/go
 import { useAppDispatch, useAppSelector } from '../../../store/hooks'
 import DatePicker from '../../components/DatePicker'
 import { Theme } from '../../components/Theme'
+import AddIconButton from './AddIconButton'
+import GoalIcon from './GoalIcon'
+import EmojiPicker from '../../components/EmojiPicker'
 
 type Props = { goal: Goal }
 export function GoalManager(props: Props) {
@@ -21,16 +24,20 @@ export function GoalManager(props: Props) {
   const [name, setName] = useState<string | null>(null)
   const [targetDate, setTargetDate] = useState<Date | null>(null)
   const [targetAmount, setTargetAmount] = useState<number | null>(null)
+  const [ icon, setIcon] = useState<string | null>(null)
+  const [emojiPickerIsOpen, setEmojiPickerIsOpen] = useState(false)
 
   useEffect(() => {
     setName(props.goal.name)
     setTargetDate(props.goal.targetDate)
     setTargetAmount(props.goal.targetAmount)
+    setIcon(props.goal.icon)
   }, [
     props.goal.id,
     props.goal.name,
     props.goal.targetDate,
     props.goal.targetAmount,
+    props.goal.icon,
   ])
 
   useEffect(() => {
@@ -74,11 +81,28 @@ export function GoalManager(props: Props) {
       updateGoalApi(props.goal.id, updatedGoal)
     }
   }
-
+  const hasIcon = icon != null && icon !== ''
+  const addIconOnClick = () =>{
+    setEmojiPickerIsOpen(!emojiPickerIsOpen)
+  }
+  const emojiOnclick = (emoji: string) => {
+    setIcon(emoji)
+    setEmojiPickerIsOpen(false)
+    const updatedGoal: Goal ={...props.goal,icon:emoji,}
+    dispatch(updateGoalRedux(updatedGoal))
+    updateGoalApi(props.goal.id,updatedGoal)
+  }
   return (
     <GoalManagerContainer>
       <NameInput value={name ?? ''} onChange={updateNameOnChange} />
-
+<AddIconButtonContainer onClick={addIconOnClick}>
+  {hasIcon ? <IconContainer>{icon}</IconContainer>:<AddIcon/>}
+</AddIconButtonContainer>
+      {emojiPickerIsOpen && (
+<EmojiPickerContainer>
+<EmojiPicker onClick={emojiOnclick} />
+</EmojiPickerContainer>
+)}
       <Group>
         <Field name="Target Date" icon={faCalendarAlt} />
         <Value>
@@ -101,6 +125,7 @@ export function GoalManager(props: Props) {
       </Group>
 
       <Group>
+        
         <Field name="Date Created" icon={faCalendarAlt} />
         <Value>
           <StringValue>{new Date(props.goal.created).toLocaleDateString()}</StringValue>
@@ -181,4 +206,20 @@ const StringInput = styled.input`
 
 const Value = styled.div`
   margin-left: 2rem;
+`
+const AddIconButtonContainer: AddIconButtonContainerType = styled.div`
+cursor: pointer;
+display: flex;
+align-items: center;
+justify-content: center;
+width: 48px;
+height: 48px;
+`const IconContainer: IconContainerType = styled.div`
+font-size: 2rem;
+`
+
+const EmojiPickerContainer: EmojiPickerContainerType = styled.div`
+position: absolute;
+z-index: 10;
+margin-top: 4rem;
 `
