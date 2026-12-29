@@ -2,7 +2,9 @@ import axios from 'axios'
 import { user } from '../data/user'
 import { Goal, Transaction, User } from './types'
 
-export const API_ROOT = 'https://fencer-commbank.azurewebsites.net'
+export const API_ROOT = (
+  process.env.REACT_APP_API_ROOT || 'https://fencer-commbank.azurewebsites.net'
+).replace(/\/+$/, '')
 
 export async function getUser(): Promise<User | null> {
   try {
@@ -43,6 +45,7 @@ export async function createGoal(): Promise<Goal | null> {
   }
 }
 
+// The API replaces the goal, so include all its fields when changing the icon.
 export async function updateGoal(goalId: string, updatedGoal: Goal): Promise<boolean> {
   try {
     await axios.put(`${API_ROOT}/api/Goal/${goalId}`, updatedGoal)
