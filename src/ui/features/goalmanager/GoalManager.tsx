@@ -85,10 +85,14 @@ export function GoalManager(props: Props) {
   const addIconOnClick = () =>{
     setEmojiPickerIsOpen(!emojiPickerIsOpen)
   }
-  const emojiOnclick = (emoji: string) => {
-    setIcon(emoji)
+ const pickEmojiOnClick = () => (emoji: BaseEmoji | EmojiSkin) => {
+    setIcon(emoji.native ?? null)
     setEmojiPickerIsOpen(false)
-    const updatedGoal: Goal ={...props.goal,icon:emoji,}
+   const updatedGoal: Goal = {
+...props.goal,
+name: name ?? props.goal.name,
+    icon: emoji.native ?? props.goal.icon,
+   }
     dispatch(updateGoalRedux(updatedGoal))
     updateGoalApi(props.goal.id,updatedGoal)
   }
@@ -100,7 +104,7 @@ export function GoalManager(props: Props) {
 </AddIconButtonContainer>
       {emojiPickerIsOpen && (
 <EmojiPickerContainer>
-<EmojiPicker onClick={emojiOnclick} />
+<EmojiPicker onClick={pickEmojiOnClick()} />
 </EmojiPickerContainer>
 )}
       <Group>
