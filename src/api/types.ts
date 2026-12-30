@@ -27,6 +27,7 @@ export interface Goal {
   accountId: string
   transactionIds: string[]
   tagIds: string[]
+  icon: string | null
 }
 
 export interface Tag {
@@ -39,7 +40,7 @@ export interface Transaction {
   transactionType: 'Debit' | 'Credit' | 'Transfer'
   amount: number
   dateTime: Date
-  goalId?: string
+  goalId: string
   description: string
   tagIds: string[]
 }
