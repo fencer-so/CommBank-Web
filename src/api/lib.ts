@@ -1,8 +1,9 @@
+
 import axios from 'axios'
 import { user } from '../data/user'
 import { Goal, Transaction, User } from './types'
 
-export const API_ROOT = 'https://fencer-commbank.azurewebsites.net'
+export const API_ROOT = 'http://localhost:5203'
 
 export async function getUser(): Promise<User | null> {
   try {
@@ -15,7 +16,9 @@ export async function getUser(): Promise<User | null> {
 
 export async function getTransactions(): Promise<Transaction[] | null> {
   try {
-    const response = await axios.get(`${API_ROOT}/api/Transaction/User/${user.id}`)
+    const response = await axios.get(
+      `${API_ROOT}/api/Transaction/User/${user.id}`
+    )
     return response.data
   } catch (error: any) {
     return null
@@ -24,7 +27,9 @@ export async function getTransactions(): Promise<Transaction[] | null> {
 
 export async function getGoals(): Promise<Goal[] | null> {
   try {
-    const response = await axios.get(`${API_ROOT}/api/Goal/User/${user.id}`)
+    const response = await axios.get(
+      `${API_ROOT}/api/Goal/User/${user.id}`
+    )
     return response.data
   } catch (error: any) {
     return null
@@ -43,9 +48,16 @@ export async function createGoal(): Promise<Goal | null> {
   }
 }
 
-export async function updateGoal(goalId: string, updatedGoal: Goal): Promise<boolean> {
+// Update an existing goal using PUT request
+export async function updateGoal(
+  goalId: string,
+  updatedGoal: Goal
+): Promise<boolean> {
   try {
-    await axios.put(`${API_ROOT}/api/Goal/${goalId}`, updatedGoal)
+    await axios.put(
+      `${API_ROOT}/api/Goal/${goalId}`,
+      updatedGoal
+    )
     return true
   } catch (error: any) {
     return false
